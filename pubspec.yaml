@@ -1,0 +1,173 @@
+name: reins
+description: "Best-in-class chat experience for OpenAI-compatible APIs."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.3.4+2
+
+environment:
+  # 下限取依赖图的实际要求：flutter_localizations（SDK 自带）要求 Dart ^3.11.0，
+  # markdown / intl / flutter_svg 要求 ^3.9.0。原来的 ^3.5.4 是脚手架模板的残留，
+  # 与实际依赖已经不符。
+  sdk: ^3.11.0
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 内置多语言（Material/Cupertino 本地化 + 日期数字格式化）
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+
+  # HTTP package for making network requests
+  http: ^1.2.2
+
+  # State management solution
+  provider: ^6.1.2
+
+  # SQLite plugin for Flutter
+  sqflite: ^2.4.1
+  # 固定 2.3.4：2.4.x 依赖 sqlite3 3.x，而 sqlite3 3.x 引入 Dart native assets，
+  # 会在 Android 构建里额外拉入 libsqlite3.so（约 1.7 MB）并触发 NDK/CMake 原生构建。
+  # 本项目在 Android 端只用 sqflite，sqflite_common_ffi 仅供 Windows/Linux 桌面端使用。
+  sqflite_common_ffi: 2.3.4
+  uuid: ^4.5.1
+
+  # Path provider for SQLite
+  path: ^1.9.0
+
+  # Hive, key-value store
+  # hive_flutter 提供 Box 的 Flutter 侧扩展（Box.listenable）与目录初始化
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  shimmer: ^3.0.0
+
+  # Responsive framework
+  responsive_framework: ^1.5.1
+
+  # Markdown rendering
+  # flutter_markdown_plus 是 flutter_markdown 的维护分支：原包已停止更新，
+  # 且依赖的 markdown 版本不再跟进。
+  flutter_markdown_plus: ^1.0.12
+  # 固定 7.3.1：ThinkBlockSyntax 继承 markdown 的 BlockSyntax 并使用其
+  # BlockParser/Line 等内部结构，markdown 的破坏性变更会直接影响解析结果。
+  markdown: 7.3.1
+  url_launcher: ^6.3.1
+
+  # Image support
+  image_picker: ^1.1.2
+  path_provider: ^2.1.5
+  flutter_image_compress: ^2.3.0
+  image_compression: ^1.0.5
+  photo_view: ^0.15.0
+  permission_handler: ^11.3.1
+
+  # In-app review
+  in_app_review: ^2.0.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Linting rules for Flutter
+  flutter_lints: ^5.0.0
+
+  # 测试里直接用到的平台接口包
+  path_provider_platform_interface: ^2.1.0
+  plugin_platform_interface: ^2.1.0
+
+  # Create custom icons for Android and iOS
+  flutter_launcher_icons: ^0.14.1
+
+  # Splash screen generator
+  flutter_native_splash: ^2.4.3
+
+# 固定 sqlite3 到 2.x（配合上面 sqflite_common_ffi 2.3.4）：
+# sqlite3 3.x 的 Dart native assets 会在 Android 构建里额外拉入 libsqlite3.so
+# 并触发 NDK/CMake 原生构建，而 Android 端根本用不到这份桌面端数据库。
+#
+# 同理固定 path_provider_android 到 2.2.x：2.3.x 改用 jni/jni_flutter 实现，
+# 会引入 Dart native assets，Flutter 工具随即生成独立的 jni Gradle 模块，
+# 按 NDK 默认 ABI 编译出多份 libdartjni.so，导致 APK 变成多 ABI。
+dependency_overrides:
+  sqlite3: 2.7.5
+  path_provider_android: 2.2.16
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # 开启本地化代码生成（gen-l10n）
+  generate: true
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # 运行时真正用到的图片资源。
+  # icons/ 下的文件只是 flutter_launcher_icons 的生成输入（该工具直接读磁盘），
+  # 不需要打进 APK。
+  assets:
+    - assets/images/reins.png
+
+  # 字体直接内置到应用中：避免 google_fonts 在运行时联网拉取字体导致首屏延迟。
+  # 字体文件来自 Google Fonts 官方归档，SHA-256 与 google_fonts 包内公布的校验值一致。
+  fonts:
+    - family: Pacifico
+      fonts:
+        - asset: assets/fonts/Pacifico-Regular.ttf
+    - family: KodeMono
+      fonts:
+        - asset: assets/fonts/KodeMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/KodeMono-Medium.ttf
+          weight: 500
+    - family: SourceCodePro
+      fonts:
+        - asset: assets/fonts/SourceCodePro-Regular.ttf
+
+flutter_launcher_icons:
+  image_path: "assets/images/icons/reins.png"
+  android: true
+  ios: false
+  macos:
+    generate: false
+    image_path: "assets/images/icons/reins-macos.png"
+
+flutter_native_splash:
+  color: "#ffffff"
+  color_dark: "#000000"
+
+  android: true
+  ios: false
+  web: false

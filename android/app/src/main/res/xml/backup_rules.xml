@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Auto Backup rules for Android 11 and lower.
+
+  The API key lives in the Hive "settings" box, which is stored in the
+  application data directory. It must not leave the device through a cloud
+  backup, so the box file is excluded. Everything else (the chat database,
+  the attachments, the review counter) is still backed up.
+-->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/settings.hive" />
+</full-backup-content>

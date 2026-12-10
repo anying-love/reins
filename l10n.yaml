@@ -1,0 +1,12 @@
+# Flutter 本地化（gen_l10n）配置
+#
+# 输入：lib/l10n/app_<locale>.arb
+# 输出：lib/l10n/app_localizations*.dart（生成物，已纳入版本管理以便离线构建）
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+
+# 缺失翻译会被写进该文件，构建时可据此核对各语言是否完整
+untranslated-messages-file: lib/l10n/untranslated_messages.json
